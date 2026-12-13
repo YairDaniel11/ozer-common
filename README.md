@@ -28,8 +28,8 @@ java tools/DriftCheck.java . ../ozer-luach-android --sync   # העתקת הגר�
 ## תיקון בקוד משותף
 
 1. מתקנים כאן, ב-`src/`.
-2. מריצים `--sync` על כל מאגר שיש לו את הקובץ, ומריצים שם את הבדיקות.
-3. מעלים את ozer-common ואת המאגרים יחד. עד שמאגר מסונכרן, בדיקת הסטייה שלו ב-CI נכשלת, וזו הכוונה.
+2. אפשר להריץ `--sync` מקומית על מאגר שיש לו את הקובץ, ולהריץ שם את הבדיקות לפני ההעלאה.
+3. מעלים את ozer-common. הסנכרון האוטומטי (למטה) פותח בקשת מיזוג בכל אפליקציה; עד שהיא ממוזגת, בדיקת הסטייה באפליקציה נכשלת, וזו הכוונה.
 
 ## ב-CI של כל אפליקציה
 
@@ -45,7 +45,23 @@ java tools/DriftCheck.java . ../ozer-luach-android --sync   # העתקת הגר�
           fi
 ```
 
-עד שהמאגר ozer-common קיים בגיטהאב (ציבורי, כמו האפליקציות), השלב רק מזהיר ולא מפיל את הבנייה.
+השלב משכפל את ozer-common בלי טוקן, ולכן המאגר צריך להיות ציבורי, כמו האפליקציות. כל עוד הוא לא קיים בגיטהאב, או פרטי, השלב רק מזהיר ולא מפיל את הבנייה.
+
+## סנכרון אוטומטי
+
+כל שינוי ב-`src/` או ב-`tools/` שנכנס ל-main כאן מפעיל את `.github/workflows/sync.yml`. התהליך מעתיק את הקוד המשותף לכל אחת מחמש האפליקציות (העוזר וארבע הנלוות), ופותח בה בקשת מיזוג (PR) בענף `ozer-common-sync`. אם כבר פתוחה בקשה כזו, הוא מעדכן אותה.
+אין דחיפה ישירה ל-main: ה-CI של האפליקציה רץ על הבקשה, ואתה ממזג.
+אפשר גם להפעיל ידנית: Actions > Sync shared code to apps > Run workflow.
+
+הגדרה חד-פעמית (את הטוקן יוצרים בעצמך):
+
+1. בגיטהאב: Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token.
+2. Resource owner: החשבון שלך. Repository access: Only select repositories, ולבחור את חמש האפליקציות (ozer-ishi-android, ozer-clock-android, ozer-luach-android, ozer-notes-android, ozer-recorder-android).
+3. Permissions > Repository permissions: Contents - Read and write, Pull requests - Read and write. שום הרשאה אחרת.
+4. תוקף: עד שנה. כשהוא פג, הסנכרון נכשל עם שגיאת הרשאה, ויוצרים טוקן חדש באותה דרך.
+5. במאגר ozer-common: Settings > Secrets and variables > Actions > New repository secret, בשם `OZER_SYNC_TOKEN`, ולהדביק את הטוקן.
+
+בלי הסוד התהליך נכשל ולא משנה כלום באפליקציות.
 
 ## מה העוזר (ozer-ishi-android) צריך
 

@@ -1,0 +1,59 @@
+# כל שינוי בקוד המשותף (src/) נכנס לכל אפליקציה כבקשת מיזוג (PR), לא כדחיפה ישירה:
+# ה-CI של האפליקציה רץ על ה-PR, ואתה ממזג כשהכל ירוק.
+# דורש סוד OZER_SYNC_TOKEN במאגר הזה. ראו README, "סנכרון אוטומטי".
+name: Sync shared code to apps
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'src/**', 'tools/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          - ozer-ishi-android
+          - ozer-clock-android
+          - ozer-luach-android
+          - ozer-notes-android
+          - ozer-recorder-android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: common
+
+      - uses: actions/checkout@v4
+        with:
+          repository: YairDaniel11/${{ matrix.repo }}
+          token: ${{ secrets.OZER_SYNC_TOKEN }}
+          path: app
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Copy shared code into the app
+        run: java common/tools/DriftCheck.java common app --sync
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: app
+          token: ${{ secrets.OZER_SYNC_TOKEN }}
+          branch: ozer-common-sync
+          delete-branch: true
+          commit-message: "קוד משותף: עדכון מ-ozer-common (${{ github.sha }})"
+          title: "קוד משותף: עדכון מ-ozer-common"
+          body: |
+            עדכון אוטומטי של הקבצים המשותפים מ-ozer-common, commit ${{ github.sha }}.
+            שינויים בהערות לבד לא מועתקים; רק קוד שהשתנה.
+            למזג אחרי שהבדיקות עוברות.
