@@ -61,7 +61,7 @@ java tools/DriftCheck.java . ../ozer-luach-android --sync   # העתקת הגר�
 4. תוקף: עד שנה. כשהוא פג, הסנכרון נכשל עם שגיאת הרשאה, ויוצרים טוקן חדש באותה דרך.
 5. במאגר ozer-common: Settings > Secrets and variables > Actions > New repository secret, בשם `OZER_SYNC_TOKEN`, ולהדביק את הטוקן.
 
-בלי הסוד התהליך נכשל ולא משנה כלום באפליקציות.
+בלי הסוד התהליך רק מציג אזהרה ולא משנה כלום באפליקציות.
 
 ## מה העוזר (ozer-ishi-android) צריך
 

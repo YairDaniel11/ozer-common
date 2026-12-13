@@ -24,27 +24,38 @@ jobs:
           - ozer-luach-android
           - ozer-notes-android
           - ozer-recorder-android
+    env:
+      HAS_TOKEN: ${{ secrets.OZER_SYNC_TOKEN != '' }}
     steps:
+      - name: No token yet
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::OZER_SYNC_TOKEN is not set; see README. Nothing was synced."
+
       - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
         with:
           path: common
 
       - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
         with:
           repository: YairDaniel11/${{ matrix.repo }}
           token: ${{ secrets.OZER_SYNC_TOKEN }}
           path: app
 
       - name: Set up JDK 17
+        if: env.HAS_TOKEN == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Copy shared code into the app
+        if: env.HAS_TOKEN == 'true'
         run: java common/tools/DriftCheck.java common app --sync
 
       - name: Open or update the pull request
+        if: env.HAS_TOKEN == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
           path: app
